@@ -68,7 +68,7 @@ export default function Results({
 
   if (results.length === 0) {
     return (
-      <section className="hidden rounded-[3px] border-2 border-dashed border-ink/50 bg-paper-light/70 p-6 text-center lg:block">
+      <section className="rounded-[3px] border-2 border-dashed border-ink/50 bg-paper-light/70 p-6 text-center">
         <h2 className="font-display text-2xl font-black text-ink">
           {t.readyToDraw}
         </h2>

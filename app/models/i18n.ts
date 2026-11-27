@@ -81,6 +81,12 @@ export interface Translation {
   drawnAt: string;
   credits: string;
 
+  // Mobile Tabs
+  tabPlayers: string;
+  tabFactions: string;
+  tabOptions: string;
+  tabResults: string;
+
   // Faction Names
   factionNames: Record<FactionId, string>;
 }
@@ -174,6 +180,10 @@ export const translations: Record<Language, Translation> = {
     drawnAt: "às",
     credits:
       "Ferramenta gratuita feita por fãs. Root e ilustrações das facções são propriedade de Leder Games e Kyle Ferrin. Imagens obtidas via The Root Database.",
+    tabPlayers: "Jogadores",
+    tabFactions: "Facções",
+    tabOptions: "Opções",
+    tabResults: "Resultado",
 
     // Faction Names
     factionNames: {
@@ -279,6 +289,10 @@ export const translations: Record<Language, Translation> = {
     drawnAt: "at",
     credits:
       "Free fan-made tool. Root and faction artwork are property of Leder Games and Kyle Ferrin. Images sourced via The Root Database.",
+    tabPlayers: "Players",
+    tabFactions: "Factions",
+    tabOptions: "Options",
+    tabResults: "Results",
 
     // Faction Names
     factionNames: {
@@ -356,6 +370,10 @@ export const translations: Record<Language, Translation> = {
     drawnAt: "a las",
     credits:
       "Herramienta gratuita hecha por fans. Root y las ilustraciones de facciones son propiedad de Leder Games y Kyle Ferrin. Imágenes obtenidas a través de The Root Database.",
+    tabPlayers: "Jugadores",
+    tabFactions: "Facciones",
+    tabOptions: "Opciones",
+    tabResults: "Resultado",
 
     // Faction Names
     factionNames: {
