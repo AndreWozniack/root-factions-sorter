@@ -1,6 +1,11 @@
 // MODEL - Internacionalização (i18n)
 
-import type { FactionId } from "./factions";
+import type {
+  DeckId,
+  ExpansionId,
+  FactionId,
+  MapId,
+} from "./factions";
 
 export type Language = "pt-BR" | "en-US" | "es-ES";
 
@@ -23,6 +28,15 @@ export interface Translation {
   selectAll: string;
   selectNone: string;
   factionsSelected: string;
+  expansionsLabel: string;
+  expansions: Record<ExpansionId, string>;
+
+  // Draw Options
+  drawOptions: string;
+  ensureValidReach: string;
+  instantDraw: string;
+  drawMap: string;
+  drawDeck: string;
 
   // Shuffle Button
   shuffleButton: string;
@@ -38,6 +52,10 @@ export interface Translation {
   totalReach: string;
   minRecommended: string;
   invalidDrawMessage: string;
+  mapLabel: string;
+  deckLabel: string;
+  maps: Record<MapId, string>;
+  decks: Record<DeckId, string>;
 
   // Extras
   playerCount: string;
@@ -49,8 +67,11 @@ export interface Translation {
   clearHistory: string;
   restore: string;
   errorNeedPlayers: string;
+  errorTooManyPlayers: string;
   errorNotEnoughFactions: string;
+  errorImpossibleReach: string;
   drawnAt: string;
+  credits: string;
 
   // Faction Names
   factionNames: Record<FactionId, string>;
@@ -76,6 +97,20 @@ export const translations: Record<Language, Translation> = {
     selectAll: "Todas",
     selectNone: "Nenhuma",
     factionsSelected: "facção(ões) selecionada(s)",
+    expansionsLabel: "Expansões",
+    expansions: {
+      base: "Base",
+      riverfolk: "Ribeirinhos",
+      underworld: "Submundo",
+      marauder: "Saqueadores",
+    },
+
+    // Draw Options
+    drawOptions: "Opções do sorteio",
+    ensureValidReach: "Garantir alcance válido",
+    instantDraw: "Sorteio instantâneo (sem contagem)",
+    drawMap: "Sortear mapa",
+    drawDeck: "Sortear baralho",
 
     // Shuffle Button
     shuffleButton: "Sortear!",
@@ -92,6 +127,18 @@ export const translations: Record<Language, Translation> = {
     minRecommended: "Mínimo Recomendado",
     invalidDrawMessage:
       "O alcance das facções selecionadas é menor que o recomendado para {count} jogadores. Considere adicionar facções com maior alcance ou fazer um novo sorteio.",
+    mapLabel: "Mapa",
+    deckLabel: "Baralho",
+    maps: {
+      autumn: "Outono",
+      winter: "Inverno",
+      lake: "Lago",
+      mountain: "Montanha",
+    },
+    decks: {
+      standard: "Padrão",
+      exiles: "Exilados e Partisans",
+    },
 
     playerCount: "{count} jogador(es)",
     reachShort: "Alcance",
@@ -102,8 +149,14 @@ export const translations: Record<Language, Translation> = {
     clearHistory: "Limpar",
     restore: "Reabrir",
     errorNeedPlayers: "Adicione pelo menos 2 jogadores, um por linha.",
-    errorNotEnoughFactions: "São {players} jogadores, mas só {factions} facções marcadas. Marque mais facções.",
+    errorTooManyPlayers: "Root suporta no máximo 6 jogadores.",
+    errorNotEnoughFactions:
+      "São {players} jogadores, mas só {factions} facções marcadas. Marque mais facções.",
+    errorImpossibleReach:
+      "As facções marcadas não atingem o alcance mínimo ({minReach}) para {players} jogadores.",
     drawnAt: "às",
+    credits:
+      "Ferramenta gratuita feita por fãs. Root e ilustrações das facções são propriedade de Leder Games e Kyle Ferrin. Imagens obtidas via The Root Database.",
 
     // Faction Names
     factionNames: {
@@ -140,6 +193,20 @@ export const translations: Record<Language, Translation> = {
     selectAll: "All",
     selectNone: "None",
     factionsSelected: "faction(s) selected",
+    expansionsLabel: "Expansions",
+    expansions: {
+      base: "Base",
+      riverfolk: "Riverfolk",
+      underworld: "Underworld",
+      marauder: "Marauder",
+    },
+
+    // Draw Options
+    drawOptions: "Draw options",
+    ensureValidReach: "Guarantee valid reach",
+    instantDraw: "Instant draw (skip countdown)",
+    drawMap: "Randomize map",
+    drawDeck: "Randomize deck",
 
     // Shuffle Button
     shuffleButton: "Draw!",
@@ -156,6 +223,18 @@ export const translations: Record<Language, Translation> = {
     minRecommended: "Minimum Recommended",
     invalidDrawMessage:
       "The reach of the selected factions is less than recommended for {count} players. Consider adding factions with higher reach or drawing again.",
+    mapLabel: "Map",
+    deckLabel: "Deck",
+    maps: {
+      autumn: "Autumn",
+      winter: "Winter",
+      lake: "Lake",
+      mountain: "Mountain",
+    },
+    decks: {
+      standard: "Standard",
+      exiles: "Exiles & Partisans",
+    },
 
     playerCount: "{count} player(s)",
     reachShort: "Reach",
@@ -166,8 +245,14 @@ export const translations: Record<Language, Translation> = {
     clearHistory: "Clear",
     restore: "Restore",
     errorNeedPlayers: "Add at least 2 players, one per line.",
-    errorNotEnoughFactions: "{players} players but only {factions} factions checked. Check more factions.",
+    errorTooManyPlayers: "Root supports at most 6 players.",
+    errorNotEnoughFactions:
+      "{players} players but only {factions} factions checked. Check more factions.",
+    errorImpossibleReach:
+      "Checked factions cannot reach the minimum ({minReach}) for {players} players.",
     drawnAt: "at",
+    credits:
+      "Free fan-made tool. Root and faction artwork are property of Leder Games and Kyle Ferrin. Images sourced via The Root Database.",
 
     // Faction Names
     factionNames: {
@@ -204,6 +289,20 @@ export const translations: Record<Language, Translation> = {
     selectAll: "Todas",
     selectNone: "Ninguna",
     factionsSelected: "facción(es) seleccionada(s)",
+    expansionsLabel: "Expansiones",
+    expansions: {
+      base: "Base",
+      riverfolk: "Ribereños",
+      underworld: "Subterráneo",
+      marauder: "Merodeadores",
+    },
+
+    // Draw Options
+    drawOptions: "Opciones del sorteo",
+    ensureValidReach: "Garantizar alcance válido",
+    instantDraw: "Sorteo instantáneo (sin cuenta regresiva)",
+    drawMap: "Sortear mapa",
+    drawDeck: "Sortear mazo",
 
     playerCount: "{count} jugador(es)",
     reachShort: "Alcance",
@@ -214,8 +313,14 @@ export const translations: Record<Language, Translation> = {
     clearHistory: "Borrar",
     restore: "Restaurar",
     errorNeedPlayers: "Agrega al menos 2 jugadores, uno por línea.",
-    errorNotEnoughFactions: "Son {players} jugadores pero solo {factions} facciones marcadas. Marca más facciones.",
+    errorTooManyPlayers: "Root admite como máximo 6 jugadores.",
+    errorNotEnoughFactions:
+      "Son {players} jugadores pero solo {factions} facciones marcadas. Marca más facciones.",
+    errorImpossibleReach:
+      "Las facciones marcadas no alcanzan el mínimo ({minReach}) para {players} jugadores.",
     drawnAt: "a las",
+    credits:
+      "Herramienta gratuita hecha por fans. Root y las ilustraciones de facciones son propiedad de Leder Games y Kyle Ferrin. Imágenes obtenidas a través de The Root Database.",
 
     // Faction Names
     factionNames: {
@@ -246,6 +351,18 @@ export const translations: Record<Language, Translation> = {
     minRecommended: "Mínimo Recomendado",
     invalidDrawMessage:
       "El alcance de las facciones seleccionadas es menor que el recomendado para {count} jugadores. Considera agregar facciones con mayor alcance o hacer un nuevo sorteo.",
+    mapLabel: "Mapa",
+    deckLabel: "Mazo",
+    maps: {
+      autumn: "Otoño",
+      winter: "Invierno",
+      lake: "Lago",
+      mountain: "Montaña",
+    },
+    decks: {
+      standard: "Estándar",
+      exiles: "Exiliados y Partisanos",
+    },
   },
 };
 

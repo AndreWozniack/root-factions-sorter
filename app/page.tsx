@@ -10,6 +10,7 @@ import {
   FactionReference,
   PlayerInput,
   FactionSelector,
+  DrawOptions,
   ShuffleButton,
   Countdown,
   Results,
@@ -22,7 +23,9 @@ export default function RootSorter() {
     playersInput,
     playerCount,
     selectedFactions,
+    options,
     results,
+    matchSetup,
     error,
     isShuffling,
     countdown,
@@ -30,8 +33,10 @@ export default function RootSorter() {
     history,
     setPlayersInput,
     toggleFaction,
+    toggleExpansion,
     selectAllFactions,
     deselectAllFactions,
+    toggleOption,
     handleShuffle,
     rerollPlayer,
     restoreHistory,
@@ -44,14 +49,28 @@ export default function RootSorter() {
     document.documentElement.lang = language;
   }, [language]);
 
+  useEffect(() => {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {
+        // ignore registration errors in unsupported/dev contexts
+      });
+    }
+  }, []);
+
   const errorText =
     error?.type === "needPlayers"
       ? t.errorNeedPlayers
-      : error?.type === "notEnoughFactions"
-        ? t.errorNotEnoughFactions
-            .replace("{players}", String(error.players))
-            .replace("{factions}", String(error.factions))
-        : null;
+      : error?.type === "tooManyPlayers"
+        ? t.errorTooManyPlayers
+        : error?.type === "notEnoughFactions"
+          ? t.errorNotEnoughFactions
+              .replace("{players}", String(error.players))
+              .replace("{factions}", String(error.factions))
+          : error?.type === "impossibleReach"
+            ? t.errorImpossibleReach
+                .replace("{players}", String(error.players))
+                .replace("{minReach}", String(error.minReach))
+            : null;
 
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-6 px-4 pt-5 pb-32 sm:gap-8 sm:px-6 sm:pt-8 sm:pb-12">
@@ -72,6 +91,7 @@ export default function RootSorter() {
         <Results
           results={results}
           reachInfo={reachInfo}
+          matchSetup={matchSetup}
           onReroll={rerollPlayer}
           t={t}
         />
@@ -87,11 +107,14 @@ export default function RootSorter() {
         <FactionSelector
           selectedFactions={selectedFactions}
           onToggle={toggleFaction}
+          onToggleExpansion={toggleExpansion}
           onSelectAll={selectAllFactions}
           onDeselectAll={deselectAllFactions}
           t={t}
         />
       </div>
+
+      <DrawOptions options={options} onToggle={toggleOption} t={t} />
 
       {errorText && (
         <p
@@ -116,6 +139,28 @@ export default function RootSorter() {
       />
 
       <FactionReference t={t} />
+
+      <footer className="border-t-2 border-ink/25 pt-4 text-center text-xs leading-relaxed text-ink-soft">
+        <p>{t.credits}</p>
+        <p className="mt-1 flex justify-center gap-4 font-bold">
+          <a
+            href="https://ledergames.com/products/root-a-game-of-woodland-might-and-right"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline hover:text-ink"
+          >
+            Leder Games
+          </a>
+          <a
+            href="https://www.therootdatabase.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline hover:text-ink"
+          >
+            The Root Database
+          </a>
+        </p>
+      </footer>
     </main>
   );
 }

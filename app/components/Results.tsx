@@ -3,32 +3,41 @@
 "use client";
 
 import React, { useState } from "react";
-import { SorterResult, ReachInfo } from "../hooks/useSorter";
-import { FACTIONS } from "../models/factions";
+import { SorterResult, ReachInfo, MatchSetup } from "../hooks/useSorter";
+import { getFactionById, type FactionId } from "../models/factions";
 import { Translation } from "../models/i18n";
 
 interface ResultsProps {
   results: SorterResult[];
   reachInfo: ReachInfo | null;
+  matchSetup: MatchSetup;
   onReroll: (index: number) => void;
   t: Translation;
 }
 
-const colorOf = (id: string) =>
-  FACTIONS.find((f) => f.id === id)?.color ?? "#2a1d12";
+const colorOf = (id: FactionId) => getFactionById(id)?.color ?? "#2a1d12";
+const imageOf = (id: FactionId) => getFactionById(id)?.image;
 
 export default function Results({
   results,
   reachInfo,
+  matchSetup,
   onReroll,
   t,
 }: ResultsProps) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
-    const text = results
-      .map((r) => `${r.player}: ${t.factionNames[r.factionId]}`)
-      .join("\n");
+    const lines = results.map(
+      (r, idx) => `${idx + 1}. ${r.player}: ${t.factionNames[r.factionId]}`
+    );
+    if (matchSetup.map) {
+      lines.push(`${t.mapLabel}: ${t.maps[matchSetup.map]}`);
+    }
+    if (matchSetup.deck) {
+      lines.push(`${t.deckLabel}: ${t.decks[matchSetup.deck]}`);
+    }
+    const text = lines.join("\n");
     try {
       if (navigator.share && /Mobi|Android/i.test(navigator.userAgent)) {
         await navigator.share({ title: t.resultsTitle, text });
@@ -71,6 +80,21 @@ export default function Results({
         </div>
       )}
 
+      {(matchSetup.map || matchSetup.deck) && (
+        <div className="mb-4 flex flex-wrap justify-center gap-2">
+          {matchSetup.map && (
+            <span className="border-2 border-ink bg-paper px-3 py-1 text-sm font-bold shadow-heavy-sm">
+              {t.mapLabel}: {t.maps[matchSetup.map]}
+            </span>
+          )}
+          {matchSetup.deck && (
+            <span className="border-2 border-ink bg-paper px-3 py-1 text-sm font-bold shadow-heavy-sm">
+              {t.deckLabel}: {t.decks[matchSetup.deck]}
+            </span>
+          )}
+        </div>
+      )}
+
       <ol className="grid gap-3">
         {results.map((item, index) => (
           <li
@@ -82,6 +106,18 @@ export default function Results({
               borderLeftColor: colorOf(item.factionId),
             }}
           >
+            <span className="font-display grid size-8 shrink-0 place-items-center border-2 border-ink bg-paper-light text-sm font-black">
+              {index + 1}º
+            </span>
+            {imageOf(item.factionId) && (
+              <img
+                src={imageOf(item.factionId)}
+                alt={t.factionNames[item.factionId]}
+                width={44}
+                height={44}
+                className="size-11 shrink-0 rounded-[2px] border-2 border-ink bg-paper-light object-contain p-0.5"
+              />
+            )}
             <div className="min-w-0 flex-1">
               <div className="truncate text-sm text-ink-soft">{item.player}</div>
               <div className="font-display text-xl leading-tight font-extrabold">

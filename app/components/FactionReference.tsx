@@ -25,7 +25,16 @@ export default function FactionReference({ t }: FactionReferenceProps) {
               className="flex items-center justify-between gap-3 border-2 border-ink bg-paper py-2 pr-3 pl-3"
               style={{ borderLeftWidth: 8, borderLeftColor: faction.color }}
             >
-              <span>{t.factionNames[faction.id]}</span>
+              <div className="flex min-w-0 items-center gap-2.5">
+                <img
+                  src={faction.image}
+                  alt=""
+                  width={28}
+                  height={28}
+                  className="size-7 shrink-0 rounded-[2px] border border-ink/40 bg-paper-light object-contain p-0.5"
+                />
+                <span className="truncate">{t.factionNames[faction.id]}</span>
+              </div>
               <span className="font-display text-lg font-extrabold">
                 {faction.reach}
               </span>

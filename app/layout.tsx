@@ -24,6 +24,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "Root Sorter",
   description: "A Root faction sorter tool",
+  appleWebApp: {
+    capable: true,
+    title: "Root Sorter",
+    statusBarStyle: "default",
+  },
   icons: {
     icon: [{ url: "/malandroIcon.png" }, { url: "/icon.png" }],
     shortcut: "/malandroIcon.png",

@@ -1,12 +1,18 @@
 // VIEW - Seletor de facções
 
 import React from "react";
-import { FACTIONS, type FactionId } from "../models/factions";
+import {
+  FACTIONS,
+  EXPANSION_PRESETS,
+  type ExpansionId,
+  type FactionId,
+} from "../models/factions";
 import { Translation } from "../models/i18n";
 
 interface FactionSelectorProps {
   selectedFactions: FactionId[];
   onToggle: (factionId: FactionId) => void;
+  onToggleExpansion: (expansionId: ExpansionId) => void;
   onSelectAll: () => void;
   onDeselectAll: () => void;
   t: Translation;
@@ -18,6 +24,7 @@ const smallBtn =
 export default function FactionSelector({
   selectedFactions,
   onToggle,
+  onToggleExpansion,
   onSelectAll,
   onDeselectAll,
   t,
@@ -36,6 +43,32 @@ export default function FactionSelector({
             {t.selectNone}
           </button>
         </div>
+      </div>
+
+      <div className="mb-3 flex flex-wrap items-center gap-1.5">
+        <span className="mr-1 text-xs font-bold tracking-wide text-ink-soft uppercase">
+          {t.expansionsLabel}:
+        </span>
+        {EXPANSION_PRESETS.map((preset) => {
+          const active = preset.factions.every((f) =>
+            selectedFactions.includes(f)
+          );
+          return (
+            <button
+              key={preset.id}
+              type="button"
+              onClick={() => onToggleExpansion(preset.id)}
+              aria-pressed={active}
+              className={`min-h-8 rounded-[2px] border-2 border-ink px-2.5 text-xs font-bold uppercase transition-colors ${
+                active
+                  ? "bg-moss text-paper-light"
+                  : "bg-paper text-ink-soft hover:bg-paper-dark/60"
+              }`}
+            >
+              {t.expansions[preset.id]}
+            </button>
+          );
+        })}
       </div>
 
       <ul className="grid gap-2">
@@ -59,6 +92,15 @@ export default function FactionSelector({
                   checked={isSelected}
                   onChange={() => onToggle(faction.id)}
                   className="size-6 shrink-0 cursor-pointer accent-[#2f4a2a]"
+                />
+                <img
+                  src={faction.image}
+                  alt=""
+                  width={36}
+                  height={36}
+                  className={`size-9 shrink-0 rounded-[2px] border border-ink/40 bg-paper-light object-contain p-0.5 ${
+                    isSelected ? "" : "opacity-50 grayscale"
+                  }`}
                 />
                 <span
                   className={`flex-1 leading-tight font-medium ${
