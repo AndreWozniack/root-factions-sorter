@@ -186,24 +186,19 @@ export default function Results({
                 )}
               </div>
 
-              {/* Retrato grande + nome da facção */}
-              <div className="flex flex-1 items-center gap-3 p-3">
+              {/* Retrato grande + nome da facção com largura total */}
+              <div className="flex flex-1 flex-col items-center gap-2 p-3 text-center">
                 {faction && (
                   <img
                     src={faction.image}
                     alt={t.factionNames[item.factionId]}
-                    width={80}
-                    height={80}
-                    className="size-20 shrink-0 rounded-[2px] border-2 border-ink bg-paper-light object-contain p-1 shadow-[2px_2px_0_rgba(30,18,8,0.4)]"
+                    width={96}
+                    height={96}
+                    className="size-24 shrink-0 rounded-[2px] border-2 border-ink bg-paper-light object-contain p-1 shadow-[2px_2px_0_rgba(30,18,8,0.4)]"
                   />
                 )}
-                <div className="min-w-0 flex-1">
-                  <div className="text-xs font-bold tracking-wide text-ink-soft uppercase">
-                    {item.player}
-                  </div>
-                  <div className="font-display text-lg leading-tight font-black text-ink">
-                    {t.factionNames[item.factionId]}
-                  </div>
+                <div className="font-display w-full text-base leading-snug font-black break-words text-ink">
+                  {t.factionNames[item.factionId]}
                 </div>
               </div>
 
