@@ -39,6 +39,19 @@ export interface Translation {
   minRecommended: string;
   invalidDrawMessage: string;
 
+  // Extras
+  playerCount: string;
+  reachShort: string;
+  copyResult: string;
+  copied: string;
+  reroll: string;
+  history: string;
+  clearHistory: string;
+  restore: string;
+  errorNeedPlayers: string;
+  errorNotEnoughFactions: string;
+  drawnAt: string;
+
   // Faction Names
   factionNames: Record<FactionId, string>;
 }
@@ -46,39 +59,51 @@ export interface Translation {
 export const translations: Record<Language, Translation> = {
   "pt-BR": {
     // Header
-    title: "🎲 Sorteador de Facções de Root",
+    title: "Sorteador de Facções de Root",
     subtitle: "Insira um nome por linha e sorteie!",
 
     // Faction Reference
-    factionReference: "📊 Referência de Alcance das Facções",
+    factionReference: "Referência de Alcance das Facções",
     minReachByPlayers: "Alcance mínimo por jogadores",
     players: "jogadores",
 
     // Player Input
-    playersLabel: "👥 Jogadores",
+    playersLabel: "Jogadores",
     playersPlaceholder: "Player1\nPlayer2\nPlayer3...",
 
     // Faction Selector
-    factionsAvailable: "⚔️ Facções Disponíveis",
+    factionsAvailable: "Facções Disponíveis",
     selectAll: "Todas",
     selectNone: "Nenhuma",
     factionsSelected: "facção(ões) selecionada(s)",
 
     // Shuffle Button
-    shuffleButton: "🎯 Sortear!",
-    shuffling: "🔄 Sorteando...",
+    shuffleButton: "Sortear!",
+    shuffling: "Sorteando...",
 
     // Countdown
     preparingDraw: "Preparando o sorteio...",
 
     // Results
-    resultsTitle: "🎉 Resultados do Sorteio",
-    validDraw: "✅ Sorteio Válido!",
-    invalidDraw: "⚠️ Sorteio Inválido",
+    resultsTitle: "Resultados do Sorteio",
+    validDraw: "Sorteio Válido!",
+    invalidDraw: "Sorteio Inválido",
     totalReach: "Alcance Total",
     minRecommended: "Mínimo Recomendado",
     invalidDrawMessage:
       "O alcance das facções selecionadas é menor que o recomendado para {count} jogadores. Considere adicionar facções com maior alcance ou fazer um novo sorteio.",
+
+    playerCount: "{count} jogador(es)",
+    reachShort: "Alcance",
+    copyResult: "Copiar resultado",
+    copied: "Copiado!",
+    reroll: "Re-sortear",
+    history: "Sorteios anteriores",
+    clearHistory: "Limpar",
+    restore: "Reabrir",
+    errorNeedPlayers: "Adicione pelo menos 2 jogadores, um por linha.",
+    errorNotEnoughFactions: "São {players} jogadores, mas só {factions} facções marcadas. Marque mais facções.",
+    drawnAt: "às",
 
     // Faction Names
     factionNames: {
@@ -98,39 +123,51 @@ export const translations: Record<Language, Translation> = {
 
   "en-US": {
     // Header
-    title: "🎲 Root Faction Sorter",
+    title: "Root Faction Sorter",
     subtitle: "Enter one name per line and draw your fate!",
 
     // Faction Reference
-    factionReference: "📊 Faction Reach Reference",
+    factionReference: "Faction Reach Reference",
     minReachByPlayers: "Minimum reach per players",
     players: "players",
 
     // Player Input
-    playersLabel: "👥 Players",
+    playersLabel: "Players",
     playersPlaceholder: "Player1\nPlayer2\nPlayer3...",
 
     // Faction Selector
-    factionsAvailable: "⚔️ Available Factions",
+    factionsAvailable: "Available Factions",
     selectAll: "All",
     selectNone: "None",
     factionsSelected: "faction(s) selected",
 
     // Shuffle Button
-    shuffleButton: "🎯 Draw!",
-    shuffling: "🔄 Shuffling...",
+    shuffleButton: "Draw!",
+    shuffling: "Shuffling...",
 
     // Countdown
     preparingDraw: "Preparing the draw...",
 
     // Results
-    resultsTitle: "🎉 Draw Results",
-    validDraw: "✅ Valid Draw!",
-    invalidDraw: "⚠️ Invalid Draw",
+    resultsTitle: "Draw Results",
+    validDraw: "Valid Draw!",
+    invalidDraw: "Invalid Draw",
     totalReach: "Total Reach",
     minRecommended: "Minimum Recommended",
     invalidDrawMessage:
       "The reach of the selected factions is less than recommended for {count} players. Consider adding factions with higher reach or drawing again.",
+
+    playerCount: "{count} player(s)",
+    reachShort: "Reach",
+    copyResult: "Copy result",
+    copied: "Copied!",
+    reroll: "Re-roll",
+    history: "Previous draws",
+    clearHistory: "Clear",
+    restore: "Restore",
+    errorNeedPlayers: "Add at least 2 players, one per line.",
+    errorNotEnoughFactions: "{players} players but only {factions} factions checked. Check more factions.",
+    drawnAt: "at",
 
     // Faction Names
     factionNames: {
@@ -150,23 +187,35 @@ export const translations: Record<Language, Translation> = {
 
   "es-ES": {
     // Header
-    title: "🎲 Sorteo de Facciones de Root",
+    title: "Sorteo de Facciones de Root",
     subtitle: "¡Ingresa un nombre por línea y sortea!",
 
     // Faction Reference
-    factionReference: "📊 Referencia de Alcance de Facciones",
+    factionReference: "Referencia de Alcance de Facciones",
     minReachByPlayers: "Alcance mínimo por jugadores",
     players: "jugadores",
 
     // Player Input
-    playersLabel: "👥 Jugadores",
+    playersLabel: "Jugadores",
     playersPlaceholder: "Jugador1\nJugador2\nJugador3...",
 
     // Faction Selector
-    factionsAvailable: "⚔️ Facciones Disponibles",
+    factionsAvailable: "Facciones Disponibles",
     selectAll: "Todas",
     selectNone: "Ninguna",
     factionsSelected: "facción(es) seleccionada(s)",
+
+    playerCount: "{count} jugador(es)",
+    reachShort: "Alcance",
+    copyResult: "Copiar resultado",
+    copied: "¡Copiado!",
+    reroll: "Re-sortear",
+    history: "Sorteos anteriores",
+    clearHistory: "Borrar",
+    restore: "Restaurar",
+    errorNeedPlayers: "Agrega al menos 2 jugadores, uno por línea.",
+    errorNotEnoughFactions: "Son {players} jugadores pero solo {factions} facciones marcadas. Marca más facciones.",
+    drawnAt: "a las",
 
     // Faction Names
     factionNames: {
@@ -183,16 +232,16 @@ export const translations: Record<Language, Translation> = {
       keepers: "Los Guardianes de Hierro",
     },
     // Shuffle Button
-    shuffleButton: "🎯 ¡Sortear!",
-    shuffling: "🔄 Sorteando...",
+    shuffleButton: "¡Sortear!",
+    shuffling: "Sorteando...",
 
     // Countdown
     preparingDraw: "Preparando el sorteo...",
 
     // Results
-    resultsTitle: "🎉 Resultados del Sorteo",
-    validDraw: "✅ Sorteo Válido!",
-    invalidDraw: "⚠️ Sorteo Inválido",
+    resultsTitle: "Resultados del Sorteo",
+    validDraw: "Sorteo Válido!",
+    invalidDraw: "Sorteo Inválido",
     totalReach: "Alcance Total",
     minRecommended: "Mínimo Recomendado",
     invalidDrawMessage:

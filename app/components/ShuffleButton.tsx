@@ -1,4 +1,4 @@
-// VIEW - Botão de sortear
+// VIEW - Botão de sortear (fixo no rodapé no celular)
 
 import React from "react";
 import { Translation } from "../models/i18n";
@@ -15,41 +15,12 @@ export default function ShuffleButton({
   t,
 }: ShuffleButtonProps) {
   return (
-    <div style={{ textAlign: "center", marginBottom: "40px" }}>
+    <div className="fixed inset-x-0 bottom-0 z-20 border-t-2 border-ink bg-paper/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:static sm:border-0 sm:bg-transparent sm:p-0">
       <button
+        type="button"
         onClick={onClick}
         disabled={isShuffling}
-        style={{
-          padding: "18px 48px",
-          fontSize: "1.3em",
-          fontWeight: "bold",
-          background: isShuffling
-            ? "linear-gradient(135deg, #888 0%, #666 100%)"
-            : "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-          color: "white",
-          border: "none",
-          borderRadius: "50px",
-          cursor: isShuffling ? "not-allowed" : "pointer",
-          boxShadow: "0 8px 24px rgba(102, 126, 234, 0.4)",
-          transition: "all 0.3s ease",
-          textTransform: "uppercase",
-          letterSpacing: "1px",
-          opacity: isShuffling ? 0.7 : 1,
-        }}
-        onMouseOver={(e) => {
-          if (!isShuffling) {
-            e.currentTarget.style.transform = "translateY(-2px)";
-            e.currentTarget.style.boxShadow =
-              "0 12px 32px rgba(102, 126, 234, 0.6)";
-          }
-        }}
-        onMouseOut={(e) => {
-          if (!isShuffling) {
-            e.currentTarget.style.transform = "translateY(0)";
-            e.currentTarget.style.boxShadow =
-              "0 8px 24px rgba(102, 126, 234, 0.4)";
-          }
-        }}
+        className="font-display mx-auto block min-h-16 w-full max-w-xl rounded-[3px] border-2 border-ink bg-rust px-8 text-2xl font-black tracking-wider text-paper-light uppercase shadow-heavy transition-transform active:translate-x-[5px] active:translate-y-[5px] active:shadow-none disabled:cursor-not-allowed disabled:bg-ink-soft sm:hover:-translate-x-px sm:hover:-translate-y-px"
       >
         {isShuffling ? t.shuffling : t.shuffleButton}
       </button>

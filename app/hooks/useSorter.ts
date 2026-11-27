@@ -21,18 +21,78 @@ export interface ReachInfo {
   minReach: number;
 }
 
+export interface HistoryEntry {
+  id: number;
+  at: number;
+  results: SorterResult[];
+  reachInfo: ReachInfo;
+}
+
+export type SorterError =
+  | { type: "needPlayers" }
+  | { type: "notEnoughFactions"; players: number; factions: number }
+  | null;
+
+const STORAGE_KEY = "root-sorter-state-v1";
+const HISTORY_LIMIT = 6;
+const ALL_FACTIONS = FACTIONS.map((f) => f.id);
+
+function parsePlayers(input: string): string[] {
+  return input
+    .split("\n")
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+}
+
 export function useSorter() {
   const [playersInput, setPlayersInput] = useState("");
-  const [selectedFactions, setSelectedFactions] = useState<FactionId[]>(
-    FACTIONS.map((f) => f.id)
-  );
+  const [selectedFactions, setSelectedFactions] =
+    useState<FactionId[]>(ALL_FACTIONS);
   const [results, setResults] = useState<SorterResult[]>([]);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<SorterError>(null);
   const [isShuffling, setIsShuffling] = useState(false);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [reachInfo, setReachInfo] = useState<ReachInfo | null>(null);
+  const [history, setHistory] = useState<HistoryEntry[]>([]);
+  const [loaded, setLoaded] = useState(false);
 
-  // Funções de manipulação de facções
+  // Carrega estado salvo (depois da hidratação, evita mismatch SSR)
+  useEffect(() => {
+    queueMicrotask(() => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          if (typeof saved.playersInput === "string")
+            setPlayersInput(saved.playersInput);
+          if (Array.isArray(saved.selectedFactions))
+            setSelectedFactions(
+              saved.selectedFactions.filter((id: FactionId) =>
+                ALL_FACTIONS.includes(id)
+              )
+            );
+          if (Array.isArray(saved.history)) setHistory(saved.history);
+        }
+      } catch {
+        // storage indisponível ou corrompido: segue com padrão
+      }
+      setLoaded(true);
+    });
+  }, []);
+
+  // Salva alterações
+  useEffect(() => {
+    if (!loaded) return;
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ playersInput, selectedFactions, history })
+      );
+    } catch {
+      // ignore
+    }
+  }, [loaded, playersInput, selectedFactions, history]);
+
   const toggleFaction = (factionId: FactionId) => {
     setSelectedFactions((prev) =>
       prev.includes(factionId)
@@ -41,68 +101,108 @@ export function useSorter() {
     );
   };
 
-  const selectAllFactions = () => {
-    setSelectedFactions(FACTIONS.map((f) => f.id));
-  };
+  const selectAllFactions = () => setSelectedFactions(ALL_FACTIONS);
+  const deselectAllFactions = () => setSelectedFactions([]);
 
-  const deselectAllFactions = () => {
-    setSelectedFactions([]);
-  };
-
-  // Lógica do countdown
+  // Countdown
   useEffect(() => {
     if (countdown === null || countdown === 0) return;
-
-    const timer = setTimeout(() => {
-      setCountdown(countdown - 1);
-    }, 1000);
+    const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
     return () => clearTimeout(timer);
   }, [countdown]);
 
-  // Executar sorteio quando countdown chega a 0
+  // Sorteio quando countdown chega a 0
   useEffect(() => {
-    if (countdown === null || countdown !== 0) return;
+    if (countdown !== 0) return;
 
-    // Executar sorteio
-    const playerList = playersInput
-      .split("\n")
-      .map((s) => s.trim())
-      .filter((s) => s.length > 0);
-    const factionList = selectedFactions;
-
+    const playerList = parsePlayers(playersInput);
     const shuffledPlayers = shuffleArray(playerList);
-    const shuffledFactions = shuffleArray(factionList);
+    const shuffledFactions = shuffleArray(selectedFactions);
 
     const newResults: SorterResult[] = shuffledPlayers.map((player, index) => ({
-      player: player,
+      player,
       factionId: shuffledFactions[index],
     }));
 
-    // Validar alcance
-    const numPlayers = playerList.length;
-    const drawnFactions = newResults.map((r) => r.factionId);
-    const validation = isValidDraw(numPlayers, drawnFactions);
+    const validation = isValidDraw(
+      playerList.length,
+      newResults.map((r) => r.factionId)
+    );
 
-    // Atualizar estados após o sorteio usando queueMicrotask para evitar cascading renders
     queueMicrotask(() => {
       setReachInfo(validation);
       setResults(newResults);
+      setHistory((prev) =>
+        [
+          {
+            id: Date.now(),
+            at: Date.now(),
+            results: newResults,
+            reachInfo: validation,
+          },
+          ...prev,
+        ].slice(0, HISTORY_LIMIT)
+      );
       setIsShuffling(false);
       setCountdown(null);
     });
   }, [countdown, playersInput, selectedFactions]);
 
-  // Iniciar sorteio
   const handleShuffle = () => {
+    const players = parsePlayers(playersInput);
+    if (players.length < 2) {
+      setError({ type: "needPlayers" });
+      return;
+    }
+    if (players.length > selectedFactions.length) {
+      setError({
+        type: "notEnoughFactions",
+        players: players.length,
+        factions: selectedFactions.length,
+      });
+      return;
+    }
     setResults([]);
-    setError("");
+    setError(null);
     setReachInfo(null);
     setIsShuffling(true);
     setCountdown(3);
   };
 
+  // Re-sorteia a facção de um jogador: pega uma facção livre ou troca com outro jogador
+  const rerollPlayer = (index: number) => {
+    const used = results.map((r) => r.factionId);
+    const free = selectedFactions.filter((f) => !used.includes(f));
+    const next = [...results];
+    if (free.length > 0) {
+      next[index] = {
+        ...next[index],
+        factionId: free[Math.floor(Math.random() * free.length)],
+      };
+    } else if (results.length > 1) {
+      const others = results.map((_, i) => i).filter((i) => i !== index);
+      const j = others[Math.floor(Math.random() * others.length)];
+      next[index] = { ...next[index], factionId: results[j].factionId };
+      next[j] = { ...next[j], factionId: results[index].factionId };
+    }
+    setResults(next);
+    setReachInfo(
+      isValidDraw(
+        next.length,
+        next.map((r) => r.factionId)
+      )
+    );
+  };
+
+  const restoreHistory = (entry: HistoryEntry) => {
+    setResults(entry.results);
+    setReachInfo(entry.reachInfo);
+    setError(null);
+  };
+
+  const clearHistory = () => setHistory([]);
+
   return {
-    // Estados
     playersInput,
     selectedFactions,
     results,
@@ -110,11 +210,15 @@ export function useSorter() {
     isShuffling,
     countdown,
     reachInfo,
-    // Funções
+    history,
+    playerCount: parsePlayers(playersInput).length,
     setPlayersInput,
     toggleFaction,
     selectAllFactions,
     deselectAllFactions,
     handleShuffle,
+    rerollPlayer,
+    restoreHistory,
+    clearHistory,
   };
 }

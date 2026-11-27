@@ -5,48 +5,36 @@ import { Translation } from "../models/i18n";
 
 interface PlayerInputProps {
   value: string;
+  count: number;
   onChange: (value: string) => void;
   t: Translation;
 }
 
-export default function PlayerInput({ value, onChange, t }: PlayerInputProps) {
+export default function PlayerInput({
+  value,
+  count,
+  onChange,
+  t,
+}: PlayerInputProps) {
   return (
-    <div
-      style={{
-        backgroundColor: "rgba(255, 255, 255, 0.05)",
-        borderRadius: "16px",
-        padding: "24px",
-        backdropFilter: "blur(10px)",
-        border: "1px solid rgba(255, 255, 255, 0.1)",
-      }}
-    >
-      <h3
-        style={{
-          color: "#64ffda",
-          marginBottom: "16px",
-          fontSize: "1.3em",
-        }}
-      >
-        {t.playersLabel}
-      </h3>
+    <section className="rounded-[3px] border-2 border-ink bg-paper-light p-4 shadow-heavy sm:p-6">
+      <div className="mb-3 flex items-baseline justify-between gap-2">
+        <h2 className="font-display text-xl font-extrabold">{t.playersLabel}</h2>
+        <span className="text-sm text-ink-soft">
+          {t.playerCount.replace("{count}", String(count))}
+        </span>
+      </div>
       <textarea
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        rows={10}
-        style={{
-          width: "100%",
-          padding: "16px",
-          boxSizing: "border-box",
-          backgroundColor: "rgba(255, 255, 255, 0.08)",
-          border: "1px solid rgba(100, 255, 218, 0.3)",
-          borderRadius: "12px",
-          color: "#fff",
-          fontSize: "1em",
-          fontFamily: "inherit",
-          resize: "vertical",
-        }}
+        rows={6}
+        aria-label={t.playersLabel}
+        autoCapitalize="words"
+        autoComplete="off"
+        spellCheck={false}
         placeholder={t.playersPlaceholder}
+        className="block w-full resize-y rounded-[2px] border-2 border-ink bg-paper p-3 text-lg leading-8 text-ink shadow-[inset_2px_2px_0_rgba(30,18,8,0.25)] placeholder:text-ink-soft/60 sm:min-h-[16rem]"
       />
-    </div>
+    </section>
   );
 }

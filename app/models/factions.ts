@@ -16,20 +16,21 @@ export type FactionId =
 export interface Faction {
   id: FactionId;
   reach: number;
+  color: string;
 }
 
 export const FACTIONS: Faction[] = [
-  { id: "marquise", reach: 10 },
-  { id: "lord", reach: 9 },
-  { id: "keepers", reach: 8 },
-  { id: "duchy", reach: 8 },
-  { id: "eyrie", reach: 7 },
-  { id: "vagabond1", reach: 5 },
-  { id: "vagabond2", reach: 2 },
-  { id: "riverfolk", reach: 5 },
-  { id: "alliance", reach: 3 },
-  { id: "corvid", reach: 3 },
-  { id: "cult", reach: 2 },
+  { id: "marquise", reach: 10, color: "#d9731a" },
+  { id: "lord", reach: 9, color: "#8a2a2a" },
+  { id: "keepers", reach: 8, color: "#4a5560" },
+  { id: "duchy", reach: 8, color: "#a8683a" },
+  { id: "eyrie", reach: 7, color: "#2f5fa8" },
+  { id: "vagabond1", reach: 5, color: "#6f6a5e" },
+  { id: "vagabond2", reach: 2, color: "#6f6a5e" },
+  { id: "riverfolk", reach: 5, color: "#2f8f9d" },
+  { id: "alliance", reach: 3, color: "#4c8a3a" },
+  { id: "corvid", reach: 3, color: "#5a3a7a" },
+  { id: "cult", reach: 2, color: "#b8a01f" },
 ];
 
 export const MIN_REACH_BY_PLAYERS: Record<number, number> = {
