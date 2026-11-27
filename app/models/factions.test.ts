@@ -4,6 +4,8 @@ import {
   EXPANSION_PRESETS,
   MAPS,
   DECKS,
+  MAP_IMAGES,
+  DECK_IMAGES,
   calculateTotalReach,
   isValidDraw,
   drawFactions,
@@ -138,5 +140,41 @@ describe("drawMatchSetup", () => {
   it("returns undefined for disabled options", () => {
     const setup = drawMatchSetup({ drawMap: false, drawDeck: false });
     expect(setup).toEqual({});
+  });
+
+  it("maps every map and deck to a local webp image", () => {
+    for (const m of MAPS) {
+      expect(MAP_IMAGES[m]).toMatch(/^\/maps\/[a-z]+\.webp$/);
+    }
+    for (const d of DECKS) {
+      expect(DECK_IMAGES[d]).toMatch(/^\/decks\/[a-z]+\.webp$/);
+    }
+  });
+});
+
+describe("pinnedFactions", () => {
+  it("assigns pinned faction to the target player and draws others from remaining pool", () => {
+    const players = ["Alice", "Bob", "Carol"];
+    const pool: FactionId[] = ["marquise", "eyrie", "alliance", "cult"];
+    for (let i = 0; i < 15; i++) {
+      const outcome = drawFactions(players, pool, {
+        ensureValidReach: true,
+        enforceVagabondRule: true,
+        pinnedFactions: { Bob: "cult" },
+      });
+      expect(outcome.ok).toBe(true);
+      if (outcome.ok) {
+        const bob = outcome.results.find((r) => r.player === "Bob");
+        expect(bob?.factionId).toBe("cult");
+        expect(outcome.reachInfo.valid).toBe(true);
+      }
+    }
+  });
+
+  it("returns duplicatePin if two players pin the same faction", () => {
+    const outcome = drawFactions(["Alice", "Bob"], ["marquise", "eyrie"], {
+      pinnedFactions: { Alice: "marquise", Bob: "marquise" },
+    });
+    expect(outcome).toEqual({ ok: false, reason: "duplicatePin" });
   });
 });

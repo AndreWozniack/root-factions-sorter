@@ -21,9 +21,11 @@ import {
 export default function RootSorter() {
   const {
     playersInput,
+    players,
     playerCount,
     selectedFactions,
     options,
+    pinnedFactions,
     results,
     matchSetup,
     error,
@@ -37,6 +39,9 @@ export default function RootSorter() {
     selectAllFactions,
     deselectAllFactions,
     toggleOption,
+    setPlayerPin,
+    toggleResultPin,
+    clearPins,
     handleShuffle,
     rerollPlayer,
     restoreHistory,
@@ -62,18 +67,20 @@ export default function RootSorter() {
       ? t.errorNeedPlayers
       : error?.type === "tooManyPlayers"
         ? t.errorTooManyPlayers
-        : error?.type === "notEnoughFactions"
-          ? t.errorNotEnoughFactions
-              .replace("{players}", String(error.players))
-              .replace("{factions}", String(error.factions))
-          : error?.type === "impossibleReach"
-            ? t.errorImpossibleReach
+        : error?.type === "duplicatePin"
+          ? t.errorDuplicatePin
+          : error?.type === "notEnoughFactions"
+            ? t.errorNotEnoughFactions
                 .replace("{players}", String(error.players))
-                .replace("{minReach}", String(error.minReach))
-            : null;
+                .replace("{factions}", String(error.factions))
+            : error?.type === "impossibleReach"
+              ? t.errorImpossibleReach
+                  .replace("{players}", String(error.players))
+                  .replace("{minReach}", String(error.minReach))
+              : null;
 
   return (
-    <main className="mx-auto flex max-w-5xl flex-col gap-6 px-4 pt-5 pb-32 sm:gap-8 sm:px-6 sm:pt-8 sm:pb-12">
+    <main className="mx-auto flex max-w-6xl flex-col gap-6 px-4 pt-5 pb-32 sm:gap-8 sm:px-6 sm:pt-8 lg:pb-12">
       <div className="flex justify-end">
         <LanguageSelector
           currentLanguage={language}
@@ -83,62 +90,81 @@ export default function RootSorter() {
 
       <Header t={t} />
 
-      {countdown !== null && countdown > 0 && (
-        <Countdown countdown={countdown} t={t} />
-      )}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_480px] lg:items-start lg:gap-8">
+        {/* Coluna direita no desktop (sticky e sempre visível); aparece no topo no mobile quando há resultado */}
+        <div className="order-first flex flex-col gap-4 lg:order-last lg:sticky lg:top-6">
+          <ShuffleButton
+            isShuffling={isShuffling}
+            onClick={handleShuffle}
+            t={t}
+          />
 
-      {results.length > 0 && !isShuffling && (
-        <Results
-          results={results}
-          reachInfo={reachInfo}
-          matchSetup={matchSetup}
-          onReroll={rerollPlayer}
-          t={t}
-        />
-      )}
+          {errorText && (
+            <p
+              role="alert"
+              className="border-2 border-rust bg-paper-light p-3 text-center font-bold text-rust shadow-heavy-sm"
+            >
+              {errorText}
+            </p>
+          )}
 
-      <div className="grid gap-6 md:grid-cols-2 md:items-start md:gap-8">
-        <PlayerInput
-          value={playersInput}
-          count={playerCount}
-          onChange={setPlayersInput}
-          t={t}
-        />
-        <FactionSelector
-          selectedFactions={selectedFactions}
-          onToggle={toggleFaction}
-          onToggleExpansion={toggleExpansion}
-          onSelectAll={selectAllFactions}
-          onDeselectAll={deselectAllFactions}
-          t={t}
-        />
+          {countdown !== null && countdown > 0 && (
+            <Countdown countdown={countdown} t={t} />
+          )}
+
+          <Results
+            results={results}
+            reachInfo={reachInfo}
+            matchSetup={matchSetup}
+            pinnedFactions={pinnedFactions}
+            isShuffling={isShuffling}
+            playerCount={playerCount}
+            selectedCount={selectedFactions.length}
+            onReroll={rerollPlayer}
+            onTogglePin={toggleResultPin}
+            t={t}
+          />
+        </div>
+
+        {/* Coluna esquerda no desktop: configuração da partida */}
+        <div className="flex flex-col gap-6">
+          <div className="grid gap-6 md:grid-cols-2 md:items-start">
+            <PlayerInput
+              value={playersInput}
+              count={playerCount}
+              onChange={setPlayersInput}
+              t={t}
+            />
+            <FactionSelector
+              selectedFactions={selectedFactions}
+              onToggle={toggleFaction}
+              onToggleExpansion={toggleExpansion}
+              onSelectAll={selectAllFactions}
+              onDeselectAll={deselectAllFactions}
+              t={t}
+            />
+          </div>
+
+          <DrawOptions
+            options={options}
+            players={players}
+            pinnedFactions={pinnedFactions}
+            onToggle={toggleOption}
+            onSetPin={setPlayerPin}
+            onClearPins={clearPins}
+            t={t}
+          />
+
+          <History
+            history={history}
+            onRestore={restoreHistory}
+            onClear={clearHistory}
+            t={t}
+          />
+
+          <FactionReference t={t} />
+        </div>
       </div>
-
-      <DrawOptions options={options} onToggle={toggleOption} t={t} />
-
-      {errorText && (
-        <p
-          role="alert"
-          className="border-2 border-rust bg-paper-light p-3 text-center font-bold text-rust shadow-heavy-sm"
-        >
-          {errorText}
-        </p>
-      )}
-
-      <ShuffleButton
-        isShuffling={isShuffling}
-        onClick={handleShuffle}
-        t={t}
-      />
-
-      <History
-        history={history}
-        onRestore={restoreHistory}
-        onClear={clearHistory}
-        t={t}
-      />
-
-      <FactionReference t={t} />
 
       <footer className="border-t-2 border-ink/25 pt-4 text-center text-xs leading-relaxed text-ink-soft">
         <p>{t.credits}</p>

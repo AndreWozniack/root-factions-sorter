@@ -2,6 +2,7 @@
 
 import React from "react";
 import { HistoryEntry } from "../hooks/useSorter";
+import { getFactionById } from "../models/factions";
 import { Translation } from "../models/i18n";
 
 interface HistoryProps {
@@ -26,7 +27,7 @@ export default function History({
         <button
           type="button"
           onClick={onClear}
-          className="min-h-10 border-2 border-ink bg-paper px-3 text-sm font-bold uppercase"
+          className="min-h-10 border-2 border-ink bg-paper px-3 text-sm font-bold uppercase shadow-heavy-sm active:translate-x-px active:translate-y-px active:shadow-none"
         >
           {t.clearHistory}
         </button>
@@ -37,12 +38,30 @@ export default function History({
             <button
               type="button"
               onClick={() => onRestore(entry)}
-              className="flex min-h-12 w-full items-center justify-between gap-3 border-2 border-ink bg-paper px-3 py-2 text-left"
+              className="flex min-h-12 w-full items-center justify-between gap-3 border-2 border-ink bg-paper px-3 py-2 text-left transition-transform hover:-translate-y-px"
             >
-              <span className="truncate">
-                {entry.results.map((r) => r.player).join(", ")}
-              </span>
-              <span className="shrink-0 text-sm text-ink-soft">
+              <div className="flex min-w-0 items-center gap-2">
+                <div className="flex -space-x-1.5">
+                  {entry.results.slice(0, 6).map((r, idx) => {
+                    const faction = getFactionById(r.factionId);
+                    if (!faction) return null;
+                    return (
+                      <img
+                        key={`${r.player}-${idx}`}
+                        src={faction.image}
+                        alt=""
+                        width={26}
+                        height={26}
+                        className="size-7 rounded-[2px] border border-ink bg-paper-light object-contain p-0.5"
+                      />
+                    );
+                  })}
+                </div>
+                <span className="truncate text-sm font-medium">
+                  {entry.results.map((r) => r.player).join(", ")}
+                </span>
+              </div>
+              <span className="shrink-0 text-xs font-bold text-ink-soft">
                 {new Date(entry.at).toLocaleTimeString(undefined, {
                   hour: "2-digit",
                   minute: "2-digit",

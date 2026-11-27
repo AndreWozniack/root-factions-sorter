@@ -37,6 +37,13 @@ export interface Translation {
   instantDraw: string;
   drawMap: string;
   drawDeck: string;
+  pinFactions: string;
+  randomFaction: string;
+  clearPins: string;
+  lockFaction: string;
+  unlockFaction: string;
+  readyToDraw: string;
+  readyToDrawHint: string;
 
   // Shuffle Button
   shuffleButton: string;
@@ -70,6 +77,7 @@ export interface Translation {
   errorTooManyPlayers: string;
   errorNotEnoughFactions: string;
   errorImpossibleReach: string;
+  errorDuplicatePin: string;
   drawnAt: string;
   credits: string;
 
@@ -111,6 +119,14 @@ export const translations: Record<Language, Translation> = {
     instantDraw: "Sorteio instantâneo (sem contagem)",
     drawMap: "Sortear mapa",
     drawDeck: "Sortear baralho",
+    pinFactions: "Fixar facção por jogador",
+    randomFaction: "Aleatória",
+    clearPins: "Limpar fixações",
+    lockFaction: "Fixar facção",
+    unlockFaction: "Desafixar facção",
+    readyToDraw: "Pronto para sortear",
+    readyToDrawHint:
+      "Adicione os jogadores e clique em Sortear para ver o resultado aqui.",
 
     // Shuffle Button
     shuffleButton: "Sortear!",
@@ -154,6 +170,7 @@ export const translations: Record<Language, Translation> = {
       "São {players} jogadores, mas só {factions} facções marcadas. Marque mais facções.",
     errorImpossibleReach:
       "As facções marcadas não atingem o alcance mínimo ({minReach}) para {players} jogadores.",
+    errorDuplicatePin: "Dois jogadores não podem fixar a mesma facção.",
     drawnAt: "às",
     credits:
       "Ferramenta gratuita feita por fãs. Root e ilustrações das facções são propriedade de Leder Games e Kyle Ferrin. Imagens obtidas via The Root Database.",
@@ -207,6 +224,14 @@ export const translations: Record<Language, Translation> = {
     instantDraw: "Instant draw (skip countdown)",
     drawMap: "Randomize map",
     drawDeck: "Randomize deck",
+    pinFactions: "Pin faction per player",
+    randomFaction: "Random",
+    clearPins: "Clear pins",
+    lockFaction: "Pin faction",
+    unlockFaction: "Unpin faction",
+    readyToDraw: "Ready to draw",
+    readyToDrawHint:
+      "Add players and click Draw to see the results right here.",
 
     // Shuffle Button
     shuffleButton: "Draw!",
@@ -250,6 +275,7 @@ export const translations: Record<Language, Translation> = {
       "{players} players but only {factions} factions checked. Check more factions.",
     errorImpossibleReach:
       "Checked factions cannot reach the minimum ({minReach}) for {players} players.",
+    errorDuplicatePin: "Two players cannot pin the same faction.",
     drawnAt: "at",
     credits:
       "Free fan-made tool. Root and faction artwork are property of Leder Games and Kyle Ferrin. Images sourced via The Root Database.",
@@ -303,6 +329,14 @@ export const translations: Record<Language, Translation> = {
     instantDraw: "Sorteo instantáneo (sin cuenta regresiva)",
     drawMap: "Sortear mapa",
     drawDeck: "Sortear mazo",
+    pinFactions: "Fijar facción por jugador",
+    randomFaction: "Aleatoria",
+    clearPins: "Limpiar fijaciones",
+    lockFaction: "Fijar facción",
+    unlockFaction: "Soltar facción",
+    readyToDraw: "Listo para sortear",
+    readyToDrawHint:
+      "Agrega jugadores y pulsa Sortear para ver el resultado aquí.",
 
     playerCount: "{count} jugador(es)",
     reachShort: "Alcance",
@@ -318,6 +352,7 @@ export const translations: Record<Language, Translation> = {
       "Son {players} jugadores pero solo {factions} facciones marcadas. Marca más facciones.",
     errorImpossibleReach:
       "Las facciones marcadas no alcanzan el mínimo ({minReach}) para {players} jugadores.",
+    errorDuplicatePin: "Dos jugadores no pueden fijar la misma facción.",
     drawnAt: "a las",
     credits:
       "Herramienta gratuita hecha por fans. Root y las ilustraciones de facciones son propiedad de Leder Games y Kyle Ferrin. Imágenes obtenidas a través de The Root Database.",

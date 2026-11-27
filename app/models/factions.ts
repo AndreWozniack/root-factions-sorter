@@ -73,6 +73,18 @@ export const EXPANSION_PRESETS: ExpansionPreset[] = [
 export const MAPS: MapId[] = ["autumn", "winter", "lake", "mountain"];
 export const DECKS: DeckId[] = ["standard", "exiles"];
 
+export const MAP_IMAGES: Record<MapId, string> = {
+  autumn: "/maps/autumn.webp",
+  winter: "/maps/winter.webp",
+  lake: "/maps/lake.webp",
+  mountain: "/maps/mountain.webp",
+};
+
+export const DECK_IMAGES: Record<DeckId, string> = {
+  standard: "/decks/standard.webp",
+  exiles: "/decks/exiles.webp",
+};
+
 export const MIN_REACH_BY_PLAYERS: Record<number, number> = {
   2: 17,
   3: 18,
@@ -139,27 +151,53 @@ function getAllCombinations(
 export interface DrawOptions {
   ensureValidReach?: boolean;
   enforceVagabondRule?: boolean;
+  pinnedFactions?: Record<string, FactionId>;
 }
 
 export type DrawOutcome =
   | { ok: true; results: SorterResult[]; reachInfo: ReachInfo }
-  | { ok: false; reason: "notEnoughFactions" | "impossibleReach" };
+  | {
+      ok: false;
+      reason: "notEnoughFactions" | "impossibleReach" | "duplicatePin";
+    };
 
 export function drawFactions(
   players: string[],
   availableFactions: FactionId[],
   options: DrawOptions = {}
 ): DrawOutcome {
-  const { ensureValidReach = false, enforceVagabondRule = true } = options;
+  const {
+    ensureValidReach = false,
+    enforceVagabondRule = true,
+    pinnedFactions = {},
+  } = options;
 
-  if (players.length > availableFactions.length) {
+  const activePins: Record<string, FactionId> = {};
+  const pinnedSet = new Set<FactionId>();
+  for (const player of players) {
+    const pinned = pinnedFactions[player];
+    if (pinned) {
+      if (pinnedSet.has(pinned)) {
+        return { ok: false, reason: "duplicatePin" };
+      }
+      activePins[player] = pinned;
+      pinnedSet.add(pinned);
+    }
+  }
+
+  const pinnedList = Object.values(activePins);
+  const unpinnedPlayers = players.filter((p) => !activePins[p]);
+  const remainingPool = availableFactions.filter((f) => !pinnedSet.has(f));
+
+  if (unpinnedPlayers.length > remainingPool.length) {
     return { ok: false, reason: "notEnoughFactions" };
   }
 
-  const allCombos = getAllCombinations(availableFactions, players.length);
-  const validCombos = allCombos.filter((combo) => {
-    if (enforceVagabondRule && !satisfiesVagabondRule(combo)) return false;
-    if (ensureValidReach && !isValidDraw(players.length, combo).valid)
+  const combos = getAllCombinations(remainingPool, unpinnedPlayers.length);
+  const validCombos = combos.filter((combo) => {
+    const fullCombo = [...pinnedList, ...combo];
+    if (enforceVagabondRule && !satisfiesVagabondRule(fullCombo)) return false;
+    if (ensureValidReach && !isValidDraw(players.length, fullCombo).valid)
       return false;
     return true;
   });
@@ -174,11 +212,18 @@ export function drawFactions(
   const chosenCombo = shuffleArray(
     validCombos[Math.floor(Math.random() * validCombos.length)]
   );
-  const shuffledPlayers = shuffleArray(players);
+  const assignedByPlayer = new Map<string, FactionId>();
+  unpinnedPlayers.forEach((player, idx) => {
+    assignedByPlayer.set(player, chosenCombo[idx]);
+  });
+  for (const [player, factionId] of Object.entries(activePins)) {
+    assignedByPlayer.set(player, factionId);
+  }
 
-  const results: SorterResult[] = shuffledPlayers.map((player, index) => ({
+  const shuffledPlayers = shuffleArray(players);
+  const results: SorterResult[] = shuffledPlayers.map((player) => ({
     player,
-    factionId: chosenCombo[index],
+    factionId: assignedByPlayer.get(player)!,
   }));
 
   return {

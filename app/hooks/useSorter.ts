@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import {
   FACTIONS,
   EXPANSION_PRESETS,
@@ -40,6 +40,7 @@ export type SorterError =
   | { type: "tooManyPlayers" }
   | { type: "notEnoughFactions"; players: number; factions: number }
   | { type: "impossibleReach"; players: number; minReach: number }
+  | { type: "duplicatePin" }
   | null;
 
 const STORAGE_KEY = "root-sorter-state-v1";
@@ -61,11 +62,34 @@ function parsePlayers(input: string): string[] {
     .filter((s) => s.length > 0);
 }
 
+function mapOutcomeError(
+  reason: "notEnoughFactions" | "impossibleReach" | "duplicatePin",
+  playerCount: number,
+  factionsCount: number
+): SorterError {
+  if (reason === "duplicatePin") return { type: "duplicatePin" };
+  if (reason === "impossibleReach") {
+    return {
+      type: "impossibleReach",
+      players: playerCount,
+      minReach: MIN_REACH_BY_PLAYERS[playerCount] ?? 0,
+    };
+  }
+  return {
+    type: "notEnoughFactions",
+    players: playerCount,
+    factions: factionsCount,
+  };
+}
+
 export function useSorter() {
   const [playersInput, setPlayersInput] = useState("");
   const [selectedFactions, setSelectedFactions] =
     useState<FactionId[]>(ALL_FACTIONS);
   const [options, setOptions] = useState<SorterOptions>(DEFAULT_OPTIONS);
+  const [pinnedFactions, setPinnedFactions] = useState<
+    Record<string, FactionId>
+  >({});
   const [results, setResults] = useState<SorterResult[]>([]);
   const [matchSetup, setMatchSetup] = useState<MatchSetup>({});
   const [error, setError] = useState<SorterError>(null);
@@ -75,6 +99,8 @@ export function useSorter() {
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [activeHistoryId, setActiveHistoryId] = useState<number | null>(null);
   const [loaded, setLoaded] = useState(false);
+
+  const players = useMemo(() => parsePlayers(playersInput), [playersInput]);
 
   // Carrega estado salvo (depois da hidratação, evita mismatch SSR)
   useEffect(() => {
@@ -95,6 +121,9 @@ export function useSorter() {
           if (saved.options && typeof saved.options === "object") {
             setOptions({ ...DEFAULT_OPTIONS, ...saved.options });
           }
+          if (saved.pinnedFactions && typeof saved.pinnedFactions === "object") {
+            setPinnedFactions(saved.pinnedFactions);
+          }
         }
       } catch {
         // storage indisponível ou corrompido: segue com padrão
@@ -109,12 +138,18 @@ export function useSorter() {
     try {
       localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ playersInput, selectedFactions, history, options })
+        JSON.stringify({
+          playersInput,
+          selectedFactions,
+          history,
+          options,
+          pinnedFactions,
+        })
       );
     } catch {
       // ignore
     }
-  }, [loaded, playersInput, selectedFactions, history, options]);
+  }, [loaded, playersInput, selectedFactions, history, options, pinnedFactions]);
 
   const toggleFaction = (factionId: FactionId) => {
     setSelectedFactions((prev) =>
@@ -143,27 +178,63 @@ export function useSorter() {
     setOptions((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
+  const setPlayerPin = (player: string, factionId: FactionId | "") => {
+    setPinnedFactions((prev) => {
+      const next = { ...prev };
+      if (!factionId) {
+        delete next[player];
+        return next;
+      }
+      // Garante que nenhum outro jogador fique fixado com a mesma facção
+      for (const [key, val] of Object.entries(next)) {
+        if (val === factionId && key !== player) {
+          delete next[key];
+        }
+      }
+      next[player] = factionId;
+      return next;
+    });
+    if (factionId && !selectedFactions.includes(factionId)) {
+      setSelectedFactions((prev) => [...prev, factionId]);
+    }
+  };
+
+  const toggleResultPin = (player: string, factionId: FactionId) => {
+    setPinnedFactions((prev) => {
+      if (prev[player] === factionId) {
+        const next = { ...prev };
+        delete next[player];
+        return next;
+      }
+      const next = { ...prev };
+      for (const [key, val] of Object.entries(next)) {
+        if (val === factionId && key !== player) {
+          delete next[key];
+        }
+      }
+      next[player] = factionId;
+      return next;
+    });
+  };
+
+  const clearPins = () => setPinnedFactions({});
+
   const performDraw = useCallback(() => {
     const playerList = parsePlayers(playersInput);
     const outcome = drawFactions(playerList, selectedFactions, {
       ensureValidReach: options.ensureValidReach,
       enforceVagabondRule: true,
+      pinnedFactions,
     });
 
     if (!outcome.ok) {
-      if (outcome.reason === "impossibleReach") {
-        setError({
-          type: "impossibleReach",
-          players: playerList.length,
-          minReach: MIN_REACH_BY_PLAYERS[playerList.length] ?? 0,
-        });
-      } else {
-        setError({
-          type: "notEnoughFactions",
-          players: playerList.length,
-          factions: selectedFactions.length,
-        });
-      }
+      setError(
+        mapOutcomeError(
+          outcome.reason,
+          playerList.length,
+          selectedFactions.length
+        )
+      );
       setIsShuffling(false);
       setCountdown(null);
       return;
@@ -193,7 +264,7 @@ export function useSorter() {
     );
     setIsShuffling(false);
     setCountdown(null);
-  }, [playersInput, selectedFactions, options]);
+  }, [playersInput, selectedFactions, options, pinnedFactions]);
 
   // Countdown
   useEffect(() => {
@@ -211,7 +282,6 @@ export function useSorter() {
   }, [countdown, performDraw]);
 
   const handleShuffle = () => {
-    const players = parsePlayers(playersInput);
     if (players.length < 2) {
       setError({ type: "needPlayers" });
       return;
@@ -220,34 +290,21 @@ export function useSorter() {
       setError({ type: "tooManyPlayers" });
       return;
     }
-    if (players.length > selectedFactions.length) {
-      setError({
-        type: "notEnoughFactions",
-        players: players.length,
-        factions: selectedFactions.length,
-      });
-      return;
-    }
 
-    // Valida antes da contagem se é possível atingir o alcance quando ensureValidReach está ativo
+    // Valida antes da contagem se é possível sortear com as facções/fixações atuais
     const preCheck = drawFactions(players, selectedFactions, {
       ensureValidReach: options.ensureValidReach,
       enforceVagabondRule: true,
+      pinnedFactions,
     });
     if (!preCheck.ok) {
-      if (preCheck.reason === "impossibleReach") {
-        setError({
-          type: "impossibleReach",
-          players: players.length,
-          minReach: MIN_REACH_BY_PLAYERS[players.length] ?? 0,
-        });
-      } else {
-        setError({
-          type: "notEnoughFactions",
-          players: players.length,
-          factions: selectedFactions.length,
-        });
-      }
+      setError(
+        mapOutcomeError(
+          preCheck.reason,
+          players.length,
+          selectedFactions.length
+        )
+      );
       return;
     }
 
@@ -265,8 +322,10 @@ export function useSorter() {
     setCountdown(3);
   };
 
-  // Re-sorteia a facção de um jogador e mantém o histórico sincronizado
+  // Re-sorteia a facção de um jogador (se não estiver fixada) e mantém o histórico sincronizado
   const rerollPlayer = (index: number) => {
+    const target = results[index];
+    if (!target || pinnedFactions[target.player]) return;
     const next = rerollPlayerFaction(results, index, selectedFactions, true);
     const nextReach = isValidDraw(
       next.length,
@@ -300,8 +359,11 @@ export function useSorter() {
 
   return {
     playersInput,
+    players,
+    playerCount: players.length,
     selectedFactions,
     options,
+    pinnedFactions,
     results,
     matchSetup,
     error,
@@ -309,13 +371,15 @@ export function useSorter() {
     countdown,
     reachInfo,
     history,
-    playerCount: parsePlayers(playersInput).length,
     setPlayersInput,
     toggleFaction,
     toggleExpansion,
     selectAllFactions,
     deselectAllFactions,
     toggleOption,
+    setPlayerPin,
+    toggleResultPin,
+    clearPins,
     handleShuffle,
     rerollPlayer,
     restoreHistory,

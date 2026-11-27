@@ -8,6 +8,7 @@ import {
   type FactionId,
 } from "../models/factions";
 import { Translation } from "../models/i18n";
+import { CheckIcon } from "./Icons";
 
 interface FactionSelectorProps {
   selectedFactions: FactionId[];
@@ -77,9 +78,9 @@ export default function FactionSelector({
           return (
             <li key={faction.id}>
               <label
-                className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-[2px] border-2 border-ink py-2 pr-3 pl-4 transition-colors ${
+                className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-[2px] border-2 border-ink py-1.5 pr-3 pl-3 transition-all ${
                   isSelected
-                    ? "bg-paper shadow-heavy-sm"
+                    ? "bg-paper shadow-heavy-sm hover:-translate-y-px"
                     : "bg-paper-dark/50 text-ink-soft"
                 }`}
                 style={{
@@ -91,19 +92,29 @@ export default function FactionSelector({
                   type="checkbox"
                   checked={isSelected}
                   onChange={() => onToggle(faction.id)}
-                  className="size-6 shrink-0 cursor-pointer accent-[#2f4a2a]"
+                  className="sr-only"
                 />
+                <span
+                  aria-hidden
+                  className={`grid size-6 shrink-0 place-items-center border-2 border-ink transition-colors ${
+                    isSelected
+                      ? "bg-moss text-paper-light"
+                      : "bg-paper-light text-transparent"
+                  }`}
+                >
+                  <CheckIcon className="size-4" />
+                </span>
                 <img
                   src={faction.image}
                   alt=""
-                  width={36}
-                  height={36}
-                  className={`size-9 shrink-0 rounded-[2px] border border-ink/40 bg-paper-light object-contain p-0.5 ${
-                    isSelected ? "" : "opacity-50 grayscale"
+                  width={48}
+                  height={48}
+                  className={`size-12 shrink-0 rounded-[2px] border border-ink/50 bg-paper-light object-contain p-0.5 transition-all ${
+                    isSelected ? "" : "opacity-45 grayscale"
                   }`}
                 />
                 <span
-                  className={`flex-1 leading-tight font-medium ${
+                  className={`flex-1 leading-tight font-bold ${
                     isSelected ? "" : "line-through decoration-1"
                   }`}
                 >

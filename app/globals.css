@@ -49,6 +49,7 @@ body {
 
 button,
 textarea,
+select,
 label {
   touch-action: manipulation;
 }
@@ -59,22 +60,47 @@ label {
 }
 
 @keyframes stamp {
-  0% { transform: scale(2.2) rotate(-6deg); opacity: 0; }
-  60% { transform: scale(0.94) rotate(1deg); opacity: 1; }
-  100% { transform: scale(1) rotate(0); opacity: 1; }
+  0% { transform: scale(2.1) rotate(-7deg); opacity: 0; }
+  65% { transform: scale(0.94) rotate(1.2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-0.8deg); opacity: 1; }
 }
 
-@keyframes rise {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
+@keyframes cardDeal {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.92) rotate(-2.5deg);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.01) rotate(0.6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
 }
 
-.anim-stamp { animation: stamp 0.55s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
-.anim-rise { animation: rise 0.45s ease-out both; }
+@keyframes deckPulse {
+  0%, 100% { transform: rotate(-2deg) scale(1); }
+  50% { transform: rotate(2deg) scale(1.04); }
+}
+
+.anim-stamp {
+  animation: stamp 0.5s cubic-bezier(0.2, 0.85, 0.3, 1) both;
+}
+
+.anim-deal {
+  animation: cardDeal 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.anim-deck {
+  animation: deckPulse 0.45s ease-in-out infinite;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .anim-stamp,
-  .anim-rise {
+  .anim-deal,
+  .anim-deck {
     animation: none;
   }
 }

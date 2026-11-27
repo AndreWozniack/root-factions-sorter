@@ -22,18 +22,20 @@ export default function FactionReference({ t }: FactionReferenceProps) {
           {FACTIONS.map((faction) => (
             <li
               key={faction.id}
-              className="flex items-center justify-between gap-3 border-2 border-ink bg-paper py-2 pr-3 pl-3"
+              className="flex items-center justify-between gap-3 border-2 border-ink bg-paper py-2 pr-3 pl-3 shadow-heavy-sm"
               style={{ borderLeftWidth: 8, borderLeftColor: faction.color }}
             >
               <div className="flex min-w-0 items-center gap-2.5">
                 <img
                   src={faction.image}
                   alt=""
-                  width={28}
-                  height={28}
-                  className="size-7 shrink-0 rounded-[2px] border border-ink/40 bg-paper-light object-contain p-0.5"
+                  width={40}
+                  height={40}
+                  className="size-10 shrink-0 rounded-[2px] border border-ink/50 bg-paper-light object-contain p-0.5"
                 />
-                <span className="truncate">{t.factionNames[faction.id]}</span>
+                <span className="truncate font-bold">
+                  {t.factionNames[faction.id]}
+                </span>
               </div>
               <span className="font-display text-lg font-extrabold">
                 {faction.reach}
