@@ -43,9 +43,15 @@ describe("isValidDraw", () => {
 });
 
 describe("EXPANSION_PRESETS", () => {
-  it("includes all 11 factions across the four expansions", () => {
+  it("includes all 14 factions across the five expansions", () => {
     const combined = EXPANSION_PRESETS.flatMap((p) => p.factions);
     expect(new Set(combined).size).toBe(FACTIONS.length);
+    expect(FACTIONS).toHaveLength(14);
+  });
+
+  it("includes Homeland Expansion factions", () => {
+    const homeland = EXPANSION_PRESETS.find((p) => p.id === "homeland");
+    expect(homeland?.factions).toEqual(["lilypad", "twilight", "knaves"]);
   });
 
   it("assigns a local webp image path to every faction", () => {

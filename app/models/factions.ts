@@ -11,9 +11,17 @@ export type FactionId =
   | "duchy"
   | "corvid"
   | "lord"
-  | "keepers";
+  | "keepers"
+  | "lilypad"
+  | "twilight"
+  | "knaves";
 
-export type ExpansionId = "base" | "riverfolk" | "underworld" | "marauder";
+export type ExpansionId =
+  | "base"
+  | "riverfolk"
+  | "underworld"
+  | "marauder"
+  | "homeland";
 export type MapId = "autumn" | "winter" | "lake" | "mountain";
 export type DeckId = "standard" | "exiles";
 
@@ -51,9 +59,12 @@ export const FACTIONS: Faction[] = [
   { id: "keepers", reach: 8, color: "#4a5560", image: "/factions/keepers.webp" },
   { id: "duchy", reach: 8, color: "#a8683a", image: "/factions/duchy.webp" },
   { id: "eyrie", reach: 7, color: "#2f5fa8", image: "/factions/eyrie.webp" },
+  { id: "lilypad", reach: 7, color: "#8c8219", image: "/factions/lilypad.webp" },
   { id: "vagabond1", reach: 5, color: "#6f6a5e", image: "/factions/vagabond.webp" },
   { id: "vagabond2", reach: 2, color: "#6f6a5e", image: "/factions/vagabond.webp" },
   { id: "riverfolk", reach: 5, color: "#2f8f9d", image: "/factions/riverfolk.webp" },
+  { id: "twilight", reach: 4, color: "#6b3b2a", image: "/factions/twilight.webp" },
+  { id: "knaves", reach: 4, color: "#2f3538", image: "/factions/knaves.webp" },
   { id: "alliance", reach: 3, color: "#4c8a3a", image: "/factions/alliance.webp" },
   { id: "corvid", reach: 3, color: "#5a3a7a", image: "/factions/corvid.webp" },
   { id: "cult", reach: 2, color: "#b8a01f", image: "/factions/cult.webp" },
@@ -68,6 +79,7 @@ export const EXPANSION_PRESETS: ExpansionPreset[] = [
   { id: "riverfolk", factions: ["riverfolk", "cult", "vagabond2"] },
   { id: "underworld", factions: ["duchy", "corvid"] },
   { id: "marauder", factions: ["lord", "keepers"] },
+  { id: "homeland", factions: ["lilypad", "twilight", "knaves"] },
 ];
 
 export const MAPS: MapId[] = ["autumn", "winter", "lake", "mountain"];

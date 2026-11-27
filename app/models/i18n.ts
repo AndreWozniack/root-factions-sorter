@@ -117,6 +117,7 @@ export const translations: Record<Language, Translation> = {
       riverfolk: "Ribeirinhos",
       underworld: "Submundo",
       marauder: "Saqueadores",
+      homeland: "Terra Natal",
     },
 
     // Draw Options
@@ -198,6 +199,9 @@ export const translations: Record<Language, Translation> = {
       corvid: "Conspiração Corvídea",
       lord: "Senhor das Centenas",
       keepers: "Guardiões de Ferro",
+      lilypad: "Diáspora dos Nenúfares",
+      twilight: "Conselho do Crepúsculo",
+      knaves: "Patifes da Floresta Profunda",
     },
   },
 
@@ -226,6 +230,7 @@ export const translations: Record<Language, Translation> = {
       riverfolk: "Riverfolk",
       underworld: "Underworld",
       marauder: "Marauder",
+      homeland: "Homeland",
     },
 
     // Draw Options
@@ -307,6 +312,9 @@ export const translations: Record<Language, Translation> = {
       corvid: "Corvid Conspiracy",
       lord: "Lord of the Hundreds",
       keepers: "Keepers in Iron",
+      lilypad: "Lilypad Diaspora",
+      twilight: "Twilight Council",
+      knaves: "Knaves of the Deepwood",
     },
   },
 
@@ -335,6 +343,7 @@ export const translations: Record<Language, Translation> = {
       riverfolk: "Ribereños",
       underworld: "Subterráneo",
       marauder: "Merodeadores",
+      homeland: "Patria",
     },
 
     // Draw Options
@@ -388,6 +397,9 @@ export const translations: Record<Language, Translation> = {
       corvid: "La Conspiración Córvida",
       lord: "El Señor de las Centenas",
       keepers: "Los Guardianes de Hierro",
+      lilypad: "Diáspora del Nenúfar",
+      twilight: "Consejo del Crepúsculo",
+      knaves: "Pícaros del Bosque Profundo",
     },
     // Shuffle Button
     shuffleButton: "¡Sortear!",
