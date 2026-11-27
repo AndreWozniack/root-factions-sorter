@@ -80,7 +80,7 @@ export default function RootSorter() {
               : null;
 
   return (
-    <main className="mx-auto flex max-w-6xl flex-col gap-6 px-4 pt-5 pb-32 sm:gap-8 sm:px-6 sm:pt-8 lg:pb-12">
+    <main className="mx-auto flex max-w-[88rem] flex-col gap-6 px-4 pt-5 pb-32 sm:gap-8 sm:px-6 sm:pt-8 lg:px-8 lg:pb-12">
       <div className="flex justify-end">
         <LanguageSelector
           currentLanguage={language}
@@ -90,7 +90,7 @@ export default function RootSorter() {
 
       <Header t={t} />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_480px] lg:items-start lg:gap-8">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_520px] lg:items-start lg:gap-8 xl:grid-cols-[minmax(0,1fr)_580px]">
         {/* Coluna direita no desktop (sticky e sempre visível); aparece no topo no mobile quando há resultado */}
         <div className="order-first flex flex-col gap-4 lg:order-last lg:sticky lg:top-6">
           <ShuffleButton
