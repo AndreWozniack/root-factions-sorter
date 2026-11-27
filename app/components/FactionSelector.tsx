@@ -72,19 +72,19 @@ export default function FactionSelector({
         })}
       </div>
 
-      <ul className="grid gap-2">
+      <ul className="grid gap-2.5 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
         {FACTIONS.map((faction) => {
           const isSelected = selectedFactions.includes(faction.id);
           return (
-            <li key={faction.id}>
+            <li key={faction.id} className="min-w-0">
               <label
-                className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-[2px] border-2 border-ink py-1.5 pr-3 pl-3 transition-all ${
+                className={`flex min-h-14 min-w-0 cursor-pointer items-center gap-2.5 rounded-[2px] border-2 border-ink py-1.5 pr-2.5 pl-2.5 transition-all ${
                   isSelected
                     ? "bg-paper shadow-heavy-sm hover:-translate-y-px"
                     : "bg-paper-dark/50 text-ink-soft"
                 }`}
                 style={{
-                  borderLeftWidth: 10,
+                  borderLeftWidth: 8,
                   borderLeftColor: isSelected ? faction.color : "#8a7a5c",
                 }}
               >
@@ -96,32 +96,32 @@ export default function FactionSelector({
                 />
                 <span
                   aria-hidden
-                  className={`grid size-6 shrink-0 place-items-center border-2 border-ink transition-colors ${
+                  className={`grid size-5 shrink-0 place-items-center border-2 border-ink transition-colors ${
                     isSelected
                       ? "bg-moss text-paper-light"
                       : "bg-paper-light text-transparent"
                   }`}
                 >
-                  <CheckIcon className="size-4" />
+                  <CheckIcon className="size-3.5" />
                 </span>
                 <img
                   src={faction.image}
                   alt=""
-                  width={48}
-                  height={48}
-                  className={`size-12 shrink-0 rounded-[2px] border border-ink/50 bg-paper-light object-contain p-0.5 transition-all ${
+                  width={40}
+                  height={40}
+                  className={`size-10 shrink-0 rounded-[2px] border border-ink/50 bg-paper-light object-contain p-0.5 transition-all ${
                     isSelected ? "" : "opacity-45 grayscale"
                   }`}
                 />
                 <span
-                  className={`flex-1 leading-tight font-bold ${
+                  className={`min-w-0 flex-1 text-sm leading-tight font-bold ${
                     isSelected ? "" : "line-through decoration-1"
                   }`}
                 >
                   {t.factionNames[faction.id]}
                 </span>
                 <span
-                  className="font-display min-w-9 border-2 border-ink bg-paper-light px-2 py-0.5 text-center text-lg font-extrabold"
+                  className="font-display min-w-8 shrink-0 border-2 border-ink bg-paper-light px-1.5 py-0.5 text-center text-base font-extrabold"
                   title={t.reachShort}
                 >
                   {faction.reach}

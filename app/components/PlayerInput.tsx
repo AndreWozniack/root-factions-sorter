@@ -27,13 +27,13 @@ export default function PlayerInput({
       <textarea
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        rows={6}
+        rows={5}
         aria-label={t.playersLabel}
         autoCapitalize="words"
         autoComplete="off"
         spellCheck={false}
         placeholder={t.playersPlaceholder}
-        className="block w-full resize-y rounded-[2px] border-2 border-ink bg-paper p-3 text-lg leading-8 text-ink shadow-[inset_2px_2px_0_rgba(30,18,8,0.25)] placeholder:text-ink-soft/60 sm:min-h-[16rem]"
+        className="block w-full resize-y rounded-[2px] border-2 border-ink bg-paper p-3 text-lg leading-7 text-ink shadow-[inset_2px_2px_0_rgba(30,18,8,0.25)] placeholder:text-ink-soft/60 lg:min-h-[9.5rem]"
       />
     </section>
   );
